@@ -1,0 +1,83 @@
+# VisDrone2019 Detection Task Configuration
+
+# Dataset paths
+data:
+  root_dir: "data/VisDrone2019-DET"  # Recommended: place dataset in data/ directory at project root
+  train_split: "train"
+  val_split: "val"
+  test_split: "test"
+  image_dir: "images"
+  annotation_dir: "annotations"
+  
+# Model configuration
+model:
+  name: "faster_rcnn"  # Options: "faster_rcnn", "retinanet", "yolo11"
+  backbone: "resnet50_fpn"  # Only for torchvision models
+  num_classes: 11  # VisDrone has 12 classes (0-11), but we filter class 0 (ignored), so 11 classes remain
+  pretrained: true
+  min_size: 800  # For torchvision models
+  max_size: 1333  # For torchvision models
+  img_size: 640  # For YOLO models (square images)
+  yolo_variant: "nano"  # For YOLO: "nano", "small", "medium", "large", "x"
+  
+# Training configuration
+training:
+  batch_size: 4
+  num_workers: 4
+  max_epochs: 50
+  gradient_accumulation_steps: 1
+  mixed_precision: "fp16"  # Options: "fp16", "bf16", "none"
+  
+# Optimizer configuration
+optimizer:
+  name: "adamw"  # Options: "adamw", "sgd"
+  lr: 0.0001
+  weight_decay: 0.0001
+  momentum: 0.9  # Only used for SGD
+  
+# Learning rate scheduler
+scheduler:
+  name: "cosine"  # Options: "cosine", "step", "none"
+  step_size: 10  # Only used for step scheduler
+  gamma: 0.1  # Only used for step scheduler
+  T_max: 50  # Only used for cosine scheduler
+  
+# Data augmentation
+augmentation:
+  resize_min: 800
+  resize_max: 1333
+  horizontal_flip_prob: 0.5
+  color_jitter_prob: 0.3
+  color_jitter_brightness: 0.2
+  color_jitter_contrast: 0.2
+  color_jitter_saturation: 0.2
+  color_jitter_hue: 0.1
+  
+# Checkpointing
+checkpoint:
+  save_dir: "checkpoints"
+  monitor: "val/mAP_50_95"
+  mode: "max"
+  save_top_k: 3
+  save_last: true
+  
+# Logging
+logging:
+  log_dir: "logs"
+  log_every_n_steps: 50
+  val_check_interval: 1.0  # Validate every epoch
+  num_vis_images: 4  # Number of images to visualize in TensorBoard
+  
+# Reproducibility
+seed: 42
+deterministic: true
+  
+# Test configuration
+test:
+  output_dir: "outputs/visdrone_task1"
+  save_predictions: true
+  
+# Sanity check
+sanity_check:
+  run_before_training: true
+  num_batches: 2
